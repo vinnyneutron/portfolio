@@ -133,7 +133,38 @@ footer {border-top:1px solid var(--rule); color:var(--muted); padding:20px 0 38p
   <section id="writing">
     <h2>Writing</h2>
     <p class="project-note" style="margin:0 0 10px">Occasional notes on science, engineering, technology, and life.</p>
-    <p><a href="writing/">Browse my writing</a></p>
+        <div id="recent-posts"></div>
+
+    <p style="margin-top:18px;">
+      <a href="writing/">View all writing →</a>
+    </p>
+
+    <script>
+      fetch('writing/index.html')
+        .then(response => {
+          if (!response.ok) throw new Error('Unable to load posts');
+          return response.text();
+        })
+        .then(html => {
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const posts = doc.querySelectorAll('.post-list .entry');
+          const container = document.getElementById('recent-posts');
+
+          Array.from(posts).slice(0, 3).forEach(post => {
+            const entry = post.cloneNode(true);
+
+            entry.querySelectorAll('a').forEach(link => {
+              link.href = new URL(
+                link.getAttribute('href'),
+                new URL('writing/', document.baseURI)
+              ).href;
+            });
+
+            container.appendChild(entry);
+          });
+        })
+        .catch(error => console.error(error));
+    </script>
   </section>
   <section class="contact" id="contact">
     <h2>Contact</h2>
